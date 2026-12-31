@@ -61,6 +61,7 @@ footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;paddin
 dialog{margin:auto;width:min(420px,calc(100% - 32px));padding:32px;background:var(--deep);color:var(--text);border:1px solid var(--lime);border-radius:18px;text-align:center;overflow-wrap:anywhere}dialog::backdrop{background:#000b}dialog p{margin-bottom:12px}dialog p a{color:var(--lime);text-decoration:underline}
 .stats{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;margin-bottom:16px}.stats li{border-top:1px solid var(--line);padding-top:16px;color:var(--muted)}.stats b{display:block;font:4rem/1.2 Georgia,serif;color:var(--lime)}
 .stage{overflow:hidden}
+.slide{display:flex;align-items:center;gap:16px}.slide input{padding:0;border:0;background:none;accent-color:var(--lime);height:36px}.slide strong{min-width:3.5em;text-align:right;color:var(--lime)}.goal{margin-top:16px;color:var(--lime)}
 </style>
 </head>
 <body>
@@ -99,6 +100,7 @@ dialog{margin:auto;width:min(420px,calc(100% - 32px));padding:32px;background:va
     <li><b>150+</b>Google reviews generated</li>
   </ul>
   <p><small>As of late December 2026.</small></p>
+  <p class="goal">Next goal: 10+ cards sold and 250+ reviews gathered.</p>
 </section>
 <section id="demo" class="split">
   <div>
@@ -118,9 +120,9 @@ dialog{margin:auto;width:min(420px,calc(100% - 32px));padding:32px;background:va
 <section id="calculator" class="split">
   <div>
     <h2>Review calculator</h2>
-    <label for="cust">Average daily customers</label><input id="cust" type="number" min="0" value="80">
-    <label for="rate">Customers who leave reviews (%)</label><input id="rate" type="number" min="0" max="100" step="0.1" value="3">
-    <label for="days">Operating days per month (1–31)</label><input id="days" type="number" min="1" max="31" value="30">
+    <label for="cust">Average daily customers</label><div class="slide"><input id="cust" type="range" min="0" max="500" step="5" value="80"><strong id="custVal">80</strong></div>
+    <label for="rate">Customers who leave reviews (%)</label><div class="slide"><input id="rate" type="range" min="0" max="100" step="1" value="3"><strong id="rateVal">3</strong></div>
+    <label for="days">Operating days per month (1–31)</label><div class="slide"><input id="days" type="range" min="1" max="31" step="1" value="30"><strong id="daysVal">30</strong></div>
   </div>
   <div class="result">
     <output id="total" aria-live="polite">72</output>
@@ -195,6 +197,7 @@ $('tap').onclick = () => {
 
 // Calculator
 function calculate() {
+  ['cust', 'rate', 'days'].forEach(id => { $(id + 'Val').textContent = $(id).value + (id === 'rate' ? '%' : ''); });
   const [c, r, d] = ['cust', 'rate', 'days'].map(id => $(id).value === '' ? NaN : Number($(id).value));
   const valid = c >= 0 && r >= 0 && r <= 100 && d >= 1 && d <= 31;
   $('total').textContent = valid ? Math.round(c * r * d / 100).toLocaleString('en-US') : '—';
